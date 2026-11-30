@@ -1,0 +1,697 @@
+/* Line of Balance - E38 (Amendment 5.8): the study page's screens (lob_study.js): the start screen, the study ID, the two
+   questionnaires and the loading screen. The colours, the type and the timings are the game's own (Assets/_Project/UI/Theme.uss).
+   Everything is centred and lives under one root, so nothing here touches the game's page.
+   Unity runs this file through its template preprocessor at build time, so no line may start with a preprocessor keyword
+   (if / else / endif after a hash sign) and the file must never contain three curly braces in a row. */
+
+#lob-study {
+  --ls-bg: #0C0E11;
+  --ls-panel: #15181C;
+  --ls-raised: #22272E;
+  --ls-raised-hover: #2C333C;
+  --ls-line: #2B3139;
+  --ls-line-hover: #4A5361;
+  --ls-text: #F3F0EA;
+  --ls-muted: #B7B2A8;
+  --ls-amber: #FFB000;
+  --ls-amber-hover: #FFC433;
+  --ls-on-amber: #15181C;
+  --ls-shade: #3A424D;
+  --ls-banner: "Saira Stencil One", "Barlow Condensed", Impact, sans-serif;
+  --ls-head: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --ls-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  background: var(--ls-bg);
+  color: var(--ls-text);
+  font-family: var(--ls-body);
+  font-size: 16px;
+  line-height: 1.45;
+  text-align: center;
+  color-scheme: dark;
+  opacity: 1;
+  transition: opacity 240ms ease;
+}
+
+#lob-study.ls-fade {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#lob-study *,
+#lob-study *::before,
+#lob-study *::after {
+  box-sizing: border-box;
+}
+
+:where(#lob-study) button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  margin: 0;
+}
+
+#lob-study button:focus-visible,
+#lob-study textarea:focus-visible,
+#lob-study input:focus-visible,
+#lob-study .ls-card:focus-visible {
+  outline: 2px solid var(--ls-amber);
+  outline-offset: 2px;
+}
+
+#lob-study .ls-card:focus {
+  outline: none;
+}
+
+/* ---- The frame: a slim top row, the progress line, one card in the middle, Back and Skip below ---- */
+
+.ls-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 16px 8px;
+}
+
+.ls-brand {
+  font-family: var(--ls-head);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: .14em;
+  white-space: nowrap;
+}
+
+.ls-tag {
+  font-family: var(--ls-head);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: .14em;
+  color: var(--ls-amber);
+  border: 1px solid var(--ls-amber);
+  border-radius: 4px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+
+.ls-count {
+  margin-left: auto;
+  font-family: var(--ls-head);
+  font-size: 15px;
+  letter-spacing: .08em;
+  color: var(--ls-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-sound {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--ls-raised);
+  border: 1px solid var(--ls-line);
+  border-radius: 8px;
+}
+
+.ls-sound:hover {
+  background: var(--ls-raised-hover);
+}
+
+.ls-bar {
+  height: 3px;
+  background: var(--ls-line);
+}
+
+.ls-bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--ls-amber);
+  transition: width 240ms ease;
+}
+
+.ls-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: 14px 16px;
+}
+
+.ls-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+  padding: 6px 16px 12px;
+}
+
+#lob-study.ls-bare .ls-top,
+#lob-study.ls-bare .ls-bar,
+#lob-study.ls-bare .ls-foot {
+  visibility: hidden;
+}
+
+.ls-back {
+  background: none;
+  border: 1px solid var(--ls-line);
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-family: var(--ls-head);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ls-muted);
+}
+
+.ls-back:hover {
+  border-color: var(--ls-line-hover);
+  color: var(--ls-text);
+}
+
+/* The skip is there for whoever looks for it and out of the way for everyone else. */
+.ls-skip {
+  background: none;
+  border: 0;
+  padding: 7px 4px;
+  font-size: 13px;
+  color: var(--ls-muted);
+  opacity: .4;
+}
+
+.ls-skip:hover,
+.ls-skip:focus-visible {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/* ---- A card: it leaves upward and fades, the next one comes from below ---- */
+
+.ls-card {
+  width: min(100%, 700px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  transition: transform 240ms ease, opacity 200ms ease;
+}
+
+.ls-card.ls-out {
+  transform: translateY(-26px);
+  opacity: 0;
+}
+
+.ls-card.ls-in {
+  transform: translateY(26px);
+  opacity: 0;
+}
+
+.ls-eyebrow {
+  font-family: var(--ls-head);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ls-amber);
+}
+
+.ls-q {
+  margin: 0;
+  max-width: 34em;
+  font-size: clamp(19px, 2.3vw, 25px);
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.ls-sub {
+  margin: 0;
+  max-width: 40em;
+  color: var(--ls-muted);
+  text-wrap: balance;
+}
+
+.ls-small {
+  font-size: 13.5px;
+}
+
+.ls-btn {
+  min-height: 48px;
+  padding: 0 24px;
+  background: var(--ls-amber);
+  border: 0;
+  border-radius: 8px;
+  font-family: var(--ls-head);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ls-on-amber);
+}
+
+.ls-btn:hover {
+  background: var(--ls-amber-hover);
+}
+
+.ls-btn[disabled] {
+  background: var(--ls-raised);
+  color: var(--ls-muted);
+  cursor: default;
+}
+
+.ls-link {
+  background: none;
+  border: 0;
+  padding: 6px 4px;
+  font-size: 13.5px;
+  text-decoration: underline;
+  color: var(--ls-muted);
+  opacity: .7;
+}
+
+.ls-link:hover {
+  opacity: 1;
+}
+
+/* ---- Choices: one answer a row, its letter at the left, its words centred ---- */
+
+.ls-opts {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ls-opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 12px 54px;
+  background: var(--ls-raised);
+  border: 1px solid var(--ls-line);
+  border-radius: 10px;
+  text-align: center;
+  transition: background 120ms, border-color 120ms;
+}
+
+.ls-opt:hover,
+.ls-lv:hover {
+  background: var(--ls-raised-hover);
+  border-color: var(--ls-line-hover);
+}
+
+.ls-key {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin-top: -14px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ls-line-hover);
+  border-radius: 6px;
+  font-family: var(--ls-head);
+  font-weight: 600;
+  color: var(--ls-muted);
+}
+
+/* A new card shows no hover until the pointer has moved (lob_study.js): a resting pointer must not favour an answer. */
+.ls-still .ls-opt:not(.ls-sel):hover,
+.ls-still .ls-lv:not(.ls-sel):hover {
+  background: var(--ls-raised);
+  border-color: var(--ls-line);
+}
+
+.ls-opt.ls-sel,
+.ls-lv.ls-sel {
+  border-color: var(--ls-amber);
+  background: rgba(255, 176, 0, .14);
+}
+
+.ls-opt.ls-sel .ls-key {
+  background: var(--ls-amber);
+  border-color: var(--ls-amber);
+  color: var(--ls-on-amber);
+}
+
+/* ---- Ratings: five large numbers, the scale's words under 1, 3 and 5 ---- */
+
+.ls-lik {
+  width: 100%;
+  max-width: 600px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.ls-lv {
+  min-height: 78px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 2px;
+  background: var(--ls-raised);
+  border: 1px solid var(--ls-line);
+  border-radius: 10px;
+  transition: background 120ms, border-color 120ms;
+}
+
+.ls-lv b {
+  font-family: var(--ls-head);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ls-lv span {
+  min-height: 28px;
+  font-size: 11.5px;
+  line-height: 1.2;
+  color: var(--ls-muted);
+}
+
+.ls-lv.ls-sel b {
+  color: var(--ls-amber);
+}
+
+#lob-study textarea {
+  width: 100%;
+  max-width: 600px;
+  min-height: 120px;
+  resize: vertical;
+  padding: 12px;
+  background: var(--ls-bg);
+  color: var(--ls-text);
+  border: 1px solid var(--ls-line);
+  border-radius: 8px;
+  font: inherit;
+  text-align: left;
+}
+
+/* ---- The PM hosts each section ---- */
+
+.ls-pm {
+  width: auto;
+  height: clamp(96px, 22vh, 170px);
+  flex: none;
+}
+
+/* ---- The start screen ---- */
+
+.ls-banner {
+  margin: 0;
+  font-family: var(--ls-banner);
+  font-weight: 400;
+  font-size: clamp(38px, 7vw, 76px);
+  line-height: 1;
+  letter-spacing: .02em;
+}
+
+.ls-hero {
+  gap: 22px;
+}
+
+.ls-hero .ls-btn {
+  min-height: 58px;
+  padding: 0 34px;
+  font-size: 21px;
+}
+
+.ls-lines {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 46%;
+  opacity: .16;
+  pointer-events: none;
+}
+
+.ls-demo {
+  position: fixed;
+  right: 14px;
+  bottom: 10px;
+  background: none;
+  border: 0;
+  padding: 6px;
+  font-size: 12px;
+  color: var(--ls-muted);
+  opacity: .28;
+}
+
+.ls-demo:hover,
+.ls-demo:focus-visible {
+  opacity: 1;
+}
+
+/* ---- The study ID: twelve colours and four digits, as on the game's own ID screen ---- */
+
+.ls-sw {
+  width: 100%;
+  max-width: 560px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.ls-sw button {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 2px 7px;
+  background: var(--ls-raised);
+  border: 1px solid var(--ls-line);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.ls-sw button:hover {
+  background: var(--ls-raised-hover);
+  border-color: var(--ls-line-hover);
+}
+
+.ls-sw i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .22);
+}
+
+.ls-sw button.ls-sel {
+  border-color: var(--ls-amber);
+  background: rgba(255, 176, 0, .14);
+}
+
+.ls-idrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px 22px;
+}
+
+.ls-digits {
+  width: 6.6em;
+  padding: 5px 0 5px .3em;
+  background: var(--ls-bg);
+  color: var(--ls-text);
+  border: 1px solid var(--ls-line);
+  border-radius: 8px;
+  font-family: var(--ls-head);
+  font-size: 32px;
+  letter-spacing: .3em;
+  text-align: center;
+}
+
+.ls-readout {
+  font-family: var(--ls-head);
+  font-size: 28px;
+  letter-spacing: .16em;
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-readout small {
+  margin-right: 10px;
+  font-size: 13px;
+  letter-spacing: .14em;
+  color: var(--ls-muted);
+}
+
+/* ---- Saving, saved, and the short notes ---- */
+
+.ls-ring {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 4px solid var(--ls-line);
+  border-top-color: var(--ls-amber);
+  animation: ls-spin .9s linear infinite;
+}
+
+@keyframes ls-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ls-tick {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ls-amber);
+  color: var(--ls-on-amber);
+}
+
+/* ---- The loading screen: the three crews' machines cross a black site ---- */
+
+.ls-load {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: #07080A;
+}
+
+.ls-track {
+  position: relative;
+  width: min(88%, 680px);
+  height: 96px;
+  overflow: hidden;
+  border-bottom: 2px solid var(--ls-shade);
+}
+
+.ls-rig {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 150px;
+  height: 84px;
+  animation: ls-roam 5.4s linear infinite;
+}
+
+.ls-rig:nth-child(2) {
+  animation-delay: -1.8s;
+}
+
+.ls-rig:nth-child(3) {
+  animation-delay: -3.6s;
+}
+
+.ls-rig svg {
+  width: 100%;
+  height: 100%;
+  animation: ls-bob .5s ease-in-out infinite alternate;
+}
+
+@keyframes ls-roam {
+  from {
+    transform: translateX(-160px);
+  }
+  to {
+    transform: translateX(700px);
+  }
+}
+
+@keyframes ls-bob {
+  to {
+    transform: translateY(1.5px);
+  }
+}
+
+.ls-loadtxt {
+  font-family: var(--ls-head);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--ls-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Small windows and reduced motion ---- */
+
+@media (max-height: 640px) {
+  .ls-card {
+    gap: 11px;
+  }
+  .ls-opts {
+    gap: 7px;
+  }
+  .ls-opt {
+    min-height: 44px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .ls-lv {
+    min-height: 66px;
+  }
+  .ls-hero {
+    gap: 16px;
+  }
+  .ls-sw button {
+    padding: 6px 2px 5px;
+  }
+  .ls-sw i {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (max-width: 520px) {
+  .ls-tag {
+    display: none;
+  }
+  .ls-sw {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .ls-lv span {
+    font-size: 10.5px;
+  }
+  .ls-opt {
+    padding-left: 48px;
+    padding-right: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lob-study,
+  .ls-card,
+  .ls-bar i {
+    transition: none;
+  }
+  .ls-ring,
+  .ls-rig,
+  .ls-rig svg {
+    animation: none;
+  }
+  .ls-rig:nth-child(1) {
+    left: 8%;
+  }
+  .ls-rig:nth-child(2) {
+    left: 38%;
+  }
+  .ls-rig:nth-child(3) {
+    left: 68%;
+  }
+}
