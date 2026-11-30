@@ -10,6 +10,7 @@
     <title>Line of Balance</title>
     <link rel="icon" type="image/svg+xml" href="TemplateData/favicon.svg">
     <link rel="stylesheet" href="TemplateData/style.css">
+    <link rel="stylesheet" href="TemplateData/lob_study.css">
   </head>
   <body>
     <div id="lob-app">
@@ -53,7 +54,7 @@
 
       <footer id="unity-footer">
         <span id="unity-build-title">Line of Balance</span>
-        <span id="lob-version">v1.16-W16</span>
+        <span id="lob-version">v1.17-W17</span>
         <span class="lob-footer-spacer"></span>
         <button type="button" id="unity-fullscreen-button" class="lob-footer-button" autocomplete="off" disabled>
           <svg class="lob-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -65,6 +66,7 @@
     <noscript><div class="lob-noscript">Line of Balance needs JavaScript. Please turn it on, or use Chrome, Edge or Firefox on a laptop or desktop computer.</div></noscript>
 
     <script src="TemplateData/lob_pace.js"></script>
+    <script src="TemplateData/lob_study.js"></script>
     <script>
       // Line of Balance - Unity 6000.3 WebGL template, built from Unity's Default template.
       // Unity preprocesses this file at build time: keep its template expressions and the
@@ -285,16 +287,16 @@
         // ---- Unity loader (as in Unity 6000.3's Default template) -------------
 
         var buildUrl = "Build";
-        var loaderUrl = buildUrl + "/Web_W16.loader.js";
+        var loaderUrl = buildUrl + "/Web_W17.loader.js";
         var config = {
           arguments: [],
-          dataUrl: buildUrl + "/Web_W16.data.unityweb",
-          frameworkUrl: buildUrl + "/Web_W16.framework.js.unityweb",
-          codeUrl: buildUrl + "/Web_W16.wasm.unityweb",
+          dataUrl: buildUrl + "/Web_W17.data.unityweb",
+          frameworkUrl: buildUrl + "/Web_W17.framework.js.unityweb",
+          codeUrl: buildUrl + "/Web_W17.wasm.unityweb",
           streamingAssetsUrl: "StreamingAssets",
           companyName: "DefaultCompany",
           productName: "LOB-Game",
-          productVersion: "1.16-W16",
+          productVersion: "1.17-W17",
           showBanner: unityShowBanner,
           errorHandler: function (err, url, line) {
             if (failed) return true;
@@ -414,13 +416,27 @@
           }
         });
 
+        // E38 (Amendment 5.8): the study page (TemplateData/lob_study.js) holds the game back for the start screen, the study ID
+        // and the first questionnaire, then starts it with the ID in the link. It answers false for a tester's link (mode=off,
+        // mode=test, walk, survey=off): the game then starts at once. Without the file the page is W16's. The two files named
+        // are fetched while the questions are answered (the data file is too large for a browser's cache, so it is left alone).
+        function begin() {
+          var study = window.lobStudy;
+          var files = [config.codeUrl, config.frameworkUrl];
+          if (study && study.begin({ start: startUnity, files: files })) {
+            deviceNotice.hidden = true;
+            return;
+          }
+          startUnity();
+        }
+
         if (isTouchFirstDevice()) {
           // Do not download anything until the player chooses (saves mobile data).
           setState("notice");
           deviceNotice.hidden = false;
-          loadAnywayButton.addEventListener("click", startUnity);
+          loadAnywayButton.addEventListener("click", begin);
         } else {
-          startUnity();
+          begin();
         }
       })();
     </script>
