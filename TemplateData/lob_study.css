@@ -1,5 +1,5 @@
 /* Line of Balance - E38 (Amendment 5.8): the study page's screens (lob_study.js): the start screen, the study ID, the two
-   questionnaires and the loading screen. The colours, the type and the timings are the game's own (Assets/_Project/UI/Theme.uss).
+   questionnaires and the loading screen. E49 (Amendment 5.9): the consent script before the study ID. The colours, the type and the timings are the game's own (Assets/_Project/UI/Theme.uss).
    Everything is centred and lives under one root, so nothing here touches the game's page.
    Unity runs this file through its template preprocessor at build time, so no line may start with a preprocessor keyword
    (if / else / endif after a hash sign) and the file must never contain three curly braces in a row. */
@@ -120,6 +120,29 @@
 
 .ls-sound:hover {
   background: var(--ls-raised-hover);
+}
+
+/* A tester's control beside the sound button: there for whoever looks for it, out of Continue's way. */
+.ls-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: none;
+  border: 1px solid var(--ls-line);
+  border-radius: 8px;
+  color: var(--ls-muted);
+  opacity: .55;
+}
+
+.ls-icon:hover,
+.ls-icon:focus-visible {
+  opacity: 1;
+  background: var(--ls-raised);
+}
+
+#lob-study [hidden] {
+  display: none !important;
 }
 
 .ls-bar {
@@ -629,6 +652,167 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ---- The consent script: a sheet that scrolls, read as a document, its two answers at its end and of one weight ---- */
+
+.ls-view.ls-fill {
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  padding-top: 8px;
+  padding-bottom: 4px;
+}
+
+.ls-doc {
+  width: min(100%, 800px);
+  height: 100%;
+  min-height: 0;
+  gap: 6px;
+}
+
+.ls-script {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 30px 24px;
+  background: var(--ls-panel);
+  border: 1px solid var(--ls-line);
+  border-radius: 12px;
+  text-align: left;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: #DDD9D0;
+  user-select: text;
+  -webkit-user-select: text;
+  scrollbar-color: var(--ls-shade) transparent;
+}
+
+#lob-study .ls-script:focus {
+  outline: none;
+}
+
+#lob-study .ls-script:focus-visible {
+  outline: 2px solid var(--ls-amber);
+  outline-offset: 2px;
+}
+
+.ls-script p {
+  margin: 0 0 8px;
+}
+
+.ls-script b {
+  font-weight: 600;
+  color: var(--ls-text);
+}
+
+.ls-org {
+  font-family: var(--ls-head);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: .12em;
+  text-align: center;
+  color: var(--ls-muted);
+}
+
+.ls-script .ls-org {
+  margin-bottom: 2px;
+}
+
+.ls-doctitle {
+  margin: 0 0 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ls-line);
+  font-family: var(--ls-head);
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: .12em;
+  text-align: center;
+  color: var(--ls-text);
+}
+
+.ls-script .ls-lab {
+  margin: 12px 0 1px;
+  font-weight: 600;
+  color: var(--ls-text);
+}
+
+.ls-script .ls-line {
+  margin: 0;
+}
+
+.ls-h {
+  margin: 22px 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  font-style: italic;
+  color: var(--ls-text);
+}
+
+.ls-noteblock {
+  font-style: italic;
+}
+
+.ls-script ul {
+  margin: 6px 0 10px;
+  padding-left: 24px;
+}
+
+.ls-script li {
+  margin: 5px 0;
+}
+
+.ls-script .ls-irb {
+  margin: 20px 0 0;
+  font-family: var(--ls-head);
+  font-size: 13px;
+  letter-spacing: .1em;
+  text-align: center;
+  color: var(--ls-muted);
+}
+
+.ls-choice {
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ls-line);
+  text-align: center;
+}
+
+.ls-script .ls-date {
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--ls-muted);
+}
+
+.ls-yn {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.ls-yn button {
+  min-height: 56px;
+  padding: 10px 16px;
+  background: var(--ls-raised);
+  border: 1px solid var(--ls-line-hover);
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: background 120ms, border-color 120ms;
+}
+
+.ls-yn button:hover {
+  background: var(--ls-raised-hover);
+  border-color: var(--ls-amber);
+}
+
+.ls-more {
+  margin: 0;
+  min-height: 20px;
+  font-size: 13px;
+  color: var(--ls-muted);
+}
+
 /* ---- Small windows and reduced motion ---- */
 
 @media (max-height: 640px) {
@@ -655,6 +839,15 @@
   .ls-sw i {
     width: 20px;
     height: 20px;
+  }
+}
+
+@media (max-width: 620px) {
+  .ls-yn {
+    grid-template-columns: 1fr;
+  }
+  .ls-script {
+    padding: 16px 16px 18px;
   }
 }
 
