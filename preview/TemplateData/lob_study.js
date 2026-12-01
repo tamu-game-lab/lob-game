@@ -2,6 +2,10 @@
 // the study ID once, asks the first questionnaire one question at a time, then starts the game with that ID. The game's own button
 // "Continue to the questionnaire" opens the last questionnaire here, on top of the game, in the same tab.
 //
+// E49 (Amendment 5.9), page version 2: the study's consent script, word for word as the IRB approved it, stands between "Start
+// study session" and the study ID. Yes goes on to the ID and is kept as one row of type "consent". No starts the game with
+// mode=off and survey=off: nothing is recorded and no questionnaire shows. Nobody is asked for a name or for initials.
+//
 // What this file does to the page (WebGLTemplates/LOBWeb/index.html):
 // - window.lobStudy.begin({ start, files }) is called where the page used to start Unity. It answers true and starts Unity itself
 //   later, or false for a tester's link (mode=off, mode=test, walk..., survey=off): the page then starts Unity at once, as before.
@@ -13,6 +17,7 @@
 //
 // The data: one post when a questionnaire ends, through the game's own receiver, into the events tab (docs/data-dictionary.md):
 // kind "event", type "survey", every coded answer in detail; a typed comment is a row of its own, type "survey_comment".
+// A Yes on the consent screen is a post of its own, made when the study ID is made: type "consent".
 // The receiver's address is never written in this file: it is read from the game's own bridge once the game is running
 // (window.lobNextPlaytestBatch, LobBrowser.jslib). Until then the rows wait in this browser's storage, as the game's rows do.
 // The answer key is not in this file and no answer is scored here.
@@ -25,6 +30,7 @@
 
   var MOCK = window.LOB_STUDY_MOCK || null; // the prototype page only: posts go to it, never to a receiver
   var FORM_VERSION = 1;                     // the questionnaire's version, written into every survey row
+  var PAGE_VERSION = 2;                     // 2: the consent script before the study ID (Amendment 5.9)
   var PRE_VALID_MS = 12 * 60 * 60 * 1000;   // a finished first questionnaire stands this long for the same ID in this browser
   var KEEP_MS = 14 * 24 * 60 * 60 * 1000;   // an ID's local record is dropped after this long
   var SAVE_WAIT_MS = 12000;                 // how long "Saving your answers" stands before the answers are said to be kept here
@@ -94,6 +100,46 @@
     notes: ["Comments", "Two optional questions.", false]
   };
   // The twelve colours of the game's own ID screen (GameLogic/Playtest/StudyId.cs), in its order.
+  // ---- The consent script, word for word as the IRB approved it. Not a word of it is this page's: a change needs the IRB first. ----
+
+  var CONSENT = { v: 1, irb: "STUDY2026-0075", approved: "2026-09-14", form: "HRP-502b 03/06/2025" };
+  var SCRIPT = [
+    ["org", "TEXAS A&M UNIVERSITY HUMAN RESEARCH PROTECTION PROGRAM"],
+    ["doc", "INFORMED CONSENT SCRIPT"],
+    ["lab", "Title of Research Study:"],
+    ["p", "Line of Balance (LOB) Simulation Study on Construction Scheduling Understanding in Graduate Construction Students"],
+    ["lab", "Investigators:"],
+    ["line", "Dr. David Jeong, Texas A&M University"],
+    ["line", "Dr. Zofia Rybkowski, Texas A&M University"],
+    ["lab", "Researchers:"],
+    ["line", "Phumpat Dejchai, Texas A&M University"],
+    ["line", "Fazel Nasserzadeh, Texas A&M University"],
+    ["h", "Why am I being asked to take part in this research study?"],
+    ["p", "You are invited to participate because you are a student in this graduate construction course, and we are studying how interactive LOB simulation games affect understanding of construction scheduling concepts. You must be 18 years or older to take part."],
+    ["h", "Why is this research being done?"],
+    ["p", "This study is designed to understand how students learn Line of Balance (LOB) scheduling concepts through an interactive 5-round simulation game. We want to learn how buffer analysis, rate analysis, and resource optimization exercises affect students' understanding of crew coordination, conflict detection, and schedule optimization in linear construction projects."],
+    ["h", "How long will the research last?"],
+    ["p", "Participation will take approximately 45 to 60 minutes, which is the duration of completing all five rounds of the LOB simulation game and any associated instructions."],
+    ["h", "What happens if I say \u201CYes, I want to be in this research\u201D?"],
+    ["p", "If you agree to participate, your de-identified simulation data will be included in the research dataset."],
+    ["note", "Note: Playing the simulation game is a required class activity for everyone. Choosing to participate in this research simply gives the researchers permission to include your anonymous performance data in their study."],
+    ["lead", "Data collected includes:", "schedule inputs (start/end days), buffer selections, equipment configurations, final project duration, final project cost, and whether target constraints were met. No individual identifiers will be collected\u2014only anonymized results."],
+    ["h", "What happens if I do not want to be in this research?"],
+    ["p", "Participation is completely voluntary. If you choose not to participate, your data will not be included in the research dataset, and nothing will change about your class activities or grade."],
+    ["h", "Is there any way being in this study could harm me?"],
+    ["p", "There are no sensitive questions in this research. The activity is a normal classroom simulation exercise. The only possible discomfort may be mild frustration if you have difficulty meeting the target duration (\u226455 days) or cost (\u2264$650,000) constraints in Round 5."],
+    ["h", "What happens to the information collected for the research?"],
+    ["p", "Your information will be kept confidential to the extent allowed by law. Only participant codes will be recorded (such as Participant 1, Participant 2). No names, UINs, emails, or individual identifiers will be collected."],
+    ["ul", ["The PI and Co-Investigator will store the de-identified dataset in secure Texas A&M storage.", "The results may be published or presented, but your identity will never be revealed.", "No direct personal identifiers will be collected."]],
+    ["h", "What else do I need to know?"],
+    ["p", "There is no payment or extra credit for participating."],
+    ["h", "Who can I talk to?"],
+    ["p", "Please feel free to ask questions regarding this study. You may contact Dr. Zofia Rybkowski if you have additional questions or concerns at zrybkowski@arch.tamu.edu, (979) 845-4354."],
+    ["p", "You may also contact the Human Research Protection Program at Texas A&M University (which is a group of people who review the research to protect your rights) by phone at 1-979-458-4067, toll free at 1-855-795-8636, or by email at irb@tamu.edu for:"],
+    ["ul", ["Additional help with any questions about the research", "Voicing concerns or complaints about the research", "Obtaining answers to questions about your rights as a research participant", "Concerns in the event the research staff could not be reached", "The desire to talk to someone other than the research staff"]],
+    ["p", "By consenting you are agreeing to share your google sheet simulation game data with the researchers."]
+  ];
+
   var COLORS = [["Red", "RED", "#E53935"], ["Orange", "ORG", "#FB8C00"], ["Yellow", "YEL", "#FDD835"], ["Green", "GRN", "#43A047"],
     ["Teal", "TEL", "#00897B"], ["Blue", "BLU", "#1E88E5"], ["Purple", "PUR", "#8E24AA"], ["Pink", "PNK", "#EC407A"],
     ["Brown", "BRN", "#6D4C41"], ["Black", "BLK", "#111111"], ["White", "WHT", "#F5F5F5"], ["Gray", "GRY", "#9E9E9E"]];
@@ -167,6 +213,8 @@
     return rec;
   }
   function preStands(rec) { return !!(rec && rec.pre && Date.now() - Date.parse(rec.pre) < PRE_VALID_MS); }
+  /** A Yes to this script, kept with the ID in this browser: the ID is not asked again. */
+  function consentStands(rec) { return !!(rec && rec.consent && rec.consent.irb === CONSENT.irb && rec.consent.approved === CONSENT.approved); }
 
   // ---- The link ----
 
@@ -209,7 +257,8 @@
 
   var st = {
     hooks: null, flow: false, standalone: false, launched: false, mode: "study", code: "", color: -1, digits: "",
-    screen: "", form: "", list: [], i: 0, ans: {}, ms: {}, began: 0, t0: 0, lock: false, open: false, note: 0, prefetched: false, resumed: false
+    screen: "", form: "", list: [], i: 0, ans: {}, ms: {}, began: 0, t0: 0, lock: false, open: false, note: 0, prefetched: false, resumed: false,
+    consent: null, then: "id", t1: 0 // the Yes of this visit; where it leads ("id", or "resume" for an ID met again); when the script showed
   };
   var root = null, view = null;
   function $(selector) { return root ? root.querySelector(selector) : null; }
@@ -233,6 +282,7 @@
   }
   var ICON_ON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
   var ICON_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+  var ICON_SKIP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 6l7.5 6L4 18V6z"/><path d="M12.5 6L20 12l-7.5 6V6z"/></svg>';
   var RIGS = [
     '<svg viewBox="0 0 150 84" aria-hidden="true"><g fill="#3A424D"><rect x="18" y="62" width="74" height="16" rx="8"/><rect x="26" y="40" width="54" height="24" rx="3"/><rect x="52" y="24" width="26" height="20" rx="2"/><path d="M76 44l34-30 6 5-30 31z"/><path d="M112 14l22 30-7 4-20-28z"/><path d="M124 44l16 4-4 14-16-6z"/></g><rect x="18" y="80" width="74" height="3" fill="#00B2E2"/></svg>',
     '<svg viewBox="0 0 150 84" aria-hidden="true"><g fill="#3A424D"><rect x="14" y="62" width="80" height="16" rx="8"/><rect x="22" y="42" width="56" height="22" rx="3"/><rect x="24" y="26" width="24" height="18" rx="2"/><path d="M70 46L124 6l5 6-52 40z"/><rect x="124" y="8" width="2.5" height="34"/><rect x="100" y="42" width="48" height="9" rx="4.5"/></g><rect x="14" y="80" width="80" height="3" fill="#FF8400"/></svg>',
@@ -252,6 +302,24 @@
         + '<button class="ls-btn" data-act="begin">Start study session</button></div>'
         + '<button class="ls-demo" data-act="demo">Demo</button>';
     },
+    // The script in a sheet of its own that scrolls; the two answers stand at its end, in the script's own words and of one weight.
+    consent: function () {
+      var today = "";
+      try { today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }); } catch (error) { today = stamp().slice(0, 10); }
+      return '<div class="ls-card ls-doc" tabindex="-1"><div class="ls-script" id="lob-study-script" tabindex="0" role="document" aria-label="Informed consent script">'
+        + scriptHtml()
+        + '<p class="ls-irb">IRB NUMBER: ' + CONSENT.irb + ' \u00B7 IRB APPROVAL DATE: 9/14/2026</p>'
+        + '<div class="ls-choice"><p class="ls-date">Date: ' + esc(today) + ', recorded automatically with your answer.</p>'
+        + '<div class="ls-yn"><button data-act="agree">Yes, I want to be in this research</button>'
+        + '<button data-act="decline">No, I do not want to be in this research</button></div></div></div>'
+        + '<p class="ls-more" id="lob-study-more" aria-hidden="true">Scroll to read. Your answer is at the end.</p></div>';
+    },
+    declined: function () {
+      return '<div class="ls-card" tabindex="-1"><span class="ls-eyebrow">Not in the research</span>'
+        + '<h2 class="ls-q">Your data will not be included in the research dataset, and nothing will change about your class activities or grade.</h2>'
+        + '<p class="ls-sub">Nothing from this session is recorded.</p>'
+        + '<button class="ls-btn" data-act="playoff">Play the game</button></div>';
+    },
     id: function () {
       return '<div class="ls-card" tabindex="-1"><span class="ls-eyebrow">' + (st.standalone ? "Your study ID" : "Make your study ID") + '</span>'
         + '<h2 class="ls-q">Your favorite color and the last four digits of your phone.</h2>'
@@ -261,8 +329,7 @@
         + '<div class="ls-idrow"><input class="ls-digits" id="lob-study-digits" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000" value="' + esc(st.digits) + '" aria-label="Last four digits of your phone">'
         + '<span class="ls-readout"><small>YOUR ID</small><span id="lob-study-readout"></span></span></div>'
         + '<button class="ls-btn" id="lob-study-idgo" data-act="idgo">Continue</button>'
-        + '<p class="ls-sub ls-small">Only this ID goes with your answers and your play. No name, no full number.</p>'
-        + '<button class="ls-link" id="lob-study-testskip" data-act="testskip" hidden>Skip the questions</button></div>';
+        + '<p class="ls-sub ls-small">Only this ID goes with your answers and your play. No name, no full number.</p></div>';
     },
     again: function () {
       return '<div class="ls-card" tabindex="-1">' + pm(PM_THUMBS) + '<span class="ls-eyebrow">Welcome back</span>'
@@ -296,6 +363,20 @@
         + '</div><span class="ls-loadtxt" id="lob-study-loadtxt" role="status">Loading the site… 0%</span></div>';
     }
   };
+
+  function scriptHtml() {
+    return SCRIPT.map(function (b) {
+      if (b[0] === "org") return '<p class="ls-org">' + esc(b[1]) + '</p>';
+      if (b[0] === "doc") return '<h2 class="ls-doctitle">' + esc(b[1]) + '</h2>';
+      if (b[0] === "lab") return '<p class="ls-lab">' + esc(b[1]) + '</p>';
+      if (b[0] === "line") return '<p class="ls-line">' + esc(b[1]) + '</p>';
+      if (b[0] === "h") return '<h3 class="ls-h">' + esc(b[1]) + '</h3>';
+      if (b[0] === "note") return '<p class="ls-noteblock">' + esc(b[1]) + '</p>';
+      if (b[0] === "lead") return '<p><b>' + esc(b[1]) + '</b> ' + esc(b[2]) + '</p>';
+      if (b[0] === "ul") return '<ul>' + b[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>';
+      return '<p>' + esc(b[1]) + '</p>';
+    }).join("");
+  }
 
   /** The card of the question the flow stands on. */
   function item() {
@@ -331,6 +412,7 @@
     root.setAttribute("aria-modal", "true");
     root.setAttribute("aria-label", "Line of Balance study");
     root.innerHTML = '<header class="ls-top"><span class="ls-brand">LINE OF BALANCE</span><span class="ls-tag"></span><span class="ls-count"></span>'
+      + '<button class="ls-icon ls-testskip" data-act="testskip" aria-label="Skip the questions (test ID)" title="Skip the questions (test ID)" hidden>' + ICON_SKIP + '</button>'
       + '<button class="ls-sound" aria-label="Sound on or off" title="Sound"></button></header><div class="ls-bar"><i></i></div><div class="ls-view"></div>'
       + '<footer class="ls-foot"><button class="ls-back">Back</button><button class="ls-skip">Skip this question</button></footer>';
     view = root.querySelector(".ls-view");
@@ -344,6 +426,7 @@
       px = e.clientX;
       py = e.clientY;
     });
+    window.addEventListener("resize", more);
     fonts();
   }
   /** The game's three typefaces for these screens (TemplateData/lob_study_fonts.css), asked for without holding the page back. */
@@ -415,19 +498,39 @@
     var reached = flow ? st.list.slice(0, st.i + 1).filter(function (x) { return x.t !== "intro"; }).length : 0;
     $(".ls-count").textContent = flow && it.t !== "intro" ? reached + " of " + questions : "";
     $(".ls-bar i").style.width = flow ? (100 * (it.t === "intro" ? reached : reached - 1) / questions) + "%" : "0";
-    $(".ls-back").hidden = !((flow && (st.i > 0 || (st.form === "pre" && !st.resumed))) || (st.screen === "id" && !st.standalone));
+    var consent = st.screen === "consent" || st.screen === "declined";
+    $(".ls-back").hidden = !((flow && (st.i > 0 || (st.form === "pre" && !st.resumed))) || (st.screen === "id" && !st.standalone) || consent);
     $(".ls-skip").hidden = !(flow && (it.t === "choice" || it.t === "likert"));
     $(".ls-tag").textContent = st.mode === "test" ? "TEST · NOT A STUDY SESSION" : "STUDY SESSION";
+    $(".ls-tag").hidden = consent; // nobody is in a study session before the Yes
     $(".ls-sound").innerHTML = store.sound === false ? ICON_OFF : ICON_ON;
-    root.classList.toggle("ls-bare", !(flow || st.screen === "id"));
+    skipIcon();
+    root.classList.toggle("ls-bare", !(flow || st.screen === "id" || consent));
+    view.classList.toggle("ls-fill", st.screen === "consent");
+  }
+  /** The test IDs may skip the questions: their play then goes to the test tabs, never to the study's. An icon, out of Continue's way. */
+  function skipIcon() {
+    $(".ls-testskip").hidden = !(st.screen === "id" && testId() && !st.standalone);
+  }
+  /** The line under the script stands while there is more of it below. */
+  function more() {
+    var script = $("#lob-study-script"), hint = $("#lob-study-more");
+    if (!script || !hint) return;
+    hint.style.visibility = script.scrollTop + script.clientHeight >= script.scrollHeight - 24 ? "hidden" : "visible";
   }
   function after() {
     var card = view.querySelector(".ls-card");
     if (st.screen === "id") idChanged();
     if (st.screen === "flow") st.t0 = Date.now();
-    var text = $("#lob-study-text");
+    var text = $("#lob-study-text"), script = $("#lob-study-script");
+    if (script) {
+      st.t1 = Date.now();
+      script.addEventListener("scroll", more);
+      more();
+    }
     try {
       if (text) text.focus();
+      else if (script) script.focus({ preventScroll: true }); // the keys then scroll the script
       else if (card) card.focus({ preventScroll: true });
     } catch (error) {
       // Focus is a courtesy.
@@ -461,8 +564,7 @@
     while (digits.length < 4) digits += "-";
     $("#lob-study-readout").textContent = (st.color >= 0 ? COLORS[st.color][1] : "---") + " " + digits;
     $("#lob-study-idgo").disabled = !codeNow();
-    // The test IDs may skip the questions: their play then goes to the test tabs, never to the study's.
-    $("#lob-study-testskip").hidden = !(testId() && !st.standalone);
+    skipIcon();
   }
   function idChosen() {
     var code = codeNow();
@@ -472,6 +574,7 @@
     if (st.standalone) st.mode = rec.mode === "test" ? "test" : "study";
     else rec.mode = st.mode;
     persist();
+    if (!st.standalone) keepConsent(rec);
     if (st.standalone) {
       if (rec.post) go("done", true); else beginForm("post");
       return;
@@ -480,6 +583,35 @@
     if (preStands(rec)) { launch("study"); return; }
     prefetch();
     beginForm("pre");
+  }
+
+  // ---- The consent ----
+
+  /** Yes. The row waits for the study ID, since a row needs one. */
+  function agreed() {
+    st.consent = { at: stamp(), secs: Math.max(0, Math.round((Date.now() - st.t1) / 1000)) };
+    if (st.then === "resume" && st.code) {
+      st.then = "id";
+      keepConsent(record(st.code));
+      resume();
+    } else go("id", true);
+  }
+  /** Keeps this visit's Yes with the ID and queues its row: one post of its own, ahead of the first questionnaire's. */
+  function keepConsent(rec) {
+    if (!st.consent || consentStands(rec)) return;
+    rec.consent = { at: st.consent.at, irb: CONSENT.irb, approved: CONSENT.approved };
+    var n = rec.seq++, build = buildLabel();
+    var detail = { v: CONSENT.v, agree: true, irb: CONSENT.irb, approved: CONSENT.approved, form: CONSENT.form, secs: st.consent.secs };
+    persist();
+    enqueue({ schema: 1, mode: st.mode, build: build, code: st.code, session: rec.session, batch: uuid(), sent_at: stamp(), rows: [{
+      kind: "event", row_seq: n, client_time: st.consent.at, schema: 1, mode: st.mode, build: build, code: st.code, session: rec.session,
+      run: "", seq: n, day: 0, type: "consent", detail: JSON.stringify(detail) }] }, "consent");
+  }
+  /** An ID met again in this browser goes on where it was; its Yes is asked for only if this browser does not hold one. */
+  function resume() {
+    var rec = record(st.code);
+    if (!consentStands(rec)) { st.then = "resume"; go("consent", true); return; }
+    if (rec.draft && rec.draft.form === "post") beginForm("post"); else launch("study");
   }
 
   // ---- A questionnaire ----
@@ -527,7 +659,9 @@
   }
   function prev() {
     if (st.lock) return;
-    if (st.screen === "id") { if (!st.standalone) go("start", false); return; }
+    if (st.screen === "consent") { go(st.then === "resume" ? "again" : "start", false); return; }
+    if (st.screen === "declined") { go("consent", true); return; }
+    if (st.screen === "id") { if (!st.standalone) go("consent", true); return; }
     if (st.screen !== "flow") return;
     if (st.i > 0) {
       st.i--;
@@ -733,12 +867,16 @@
     }
     one();
   }
-  /** kind: "study" (the ID made here, its mode the session's), "demo" (a tryout without questions), "test" (a test ID that skipped). */
+  /**
+   * kind: "study" (the ID made here, its mode the session's), "demo" (a tryout without questions), "test" (a test ID that skipped),
+   * "off" (a No to the consent script: the game's own mode in which nothing is sent, and no questionnaire).
+   */
   function launch(kind) {
     st.launched = true;
     st.flow = kind === "study";
     if (kind === "demo") setLink("tryout", "", { survey: "off", entry: null });
     else if (kind === "test") setLink("test", st.code, { survey: "off", entry: "skip" });
+    else if (kind === "off") setLink("off", "", { survey: "off", entry: null });
     else setLink(st.mode, st.code, { entry: "skip" });
     go("loading", false);
     var shownAt = Date.now(), over = false, poll = 0;
@@ -806,15 +944,15 @@
     var act = button.getAttribute("data-act");
     if (!act || st.lock) return;
     tick();
-    if (act === "begin") go("id", true);
+    if (act === "begin") { st.then = "id"; go("consent", true); }
+    else if (act === "agree") agreed();
+    else if (act === "decline") { st.consent = null; go("declined", true); }
+    else if (act === "playoff") launch("off");
     else if (act === "demo") launch("demo");
     else if (act === "idgo") idChosen();
     else if (act === "testskip") { st.code = codeNow(); if (st.code) launch("test"); }
-    else if (act === "resume") {
-      var rec = record(st.code);
-      if (rec.draft && rec.draft.form === "post") beginForm("post"); else launch("study");
-    }
-    else if (act === "other") { st.color = -1; st.digits = ""; st.code = ""; go("id", true); }
+    else if (act === "resume") resume();
+    else if (act === "other") { st.color = -1; st.digits = ""; st.code = ""; st.consent = null; st.then = "id"; go("consent", true); }
     else if (act === "next") next();
     else if (act === "textnext") { answer(String($("#lob-study-text").value || "")); next(); }
     else if (act === "close") afterPost();
@@ -891,11 +1029,11 @@
     return true;
   }
 
-  window.lobStudy = { begin: begin, version: FORM_VERSION };
+  window.lobStudy = { begin: begin, version: FORM_VERSION, page: PAGE_VERSION };
   if (MOCK) {
     // The prototype page's shortcuts. A build never defines LOB_STUDY_MOCK.
     window.lobStudy.dev = {
-      state: st, store: store, queue: function () { return queue; },
+      state: st, store: store, queue: function () { return queue; }, script: SCRIPT,
       // As after a played session: an ID, the first questionnaire behind it, the last one not yet answered.
       arm: function () {
         if (!st.code) { st.color = 5; st.digits = "4821"; st.code = "BLU4821"; }
