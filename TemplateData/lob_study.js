@@ -6,6 +6,8 @@
 // study session" and the study ID. Yes goes on to the ID and is kept as one row of type "consent". No starts the game with
 // mode=off and survey=off: nothing is recorded and no questionnaire shows. Nobody is asked for a name or for initials.
 //
+// Page version 3: a sound that the browser cannot decode no longer stops the game (the listener near the end of this file).
+//
 // What this file does to the page (WebGLTemplates/LOBWeb/index.html):
 // - window.lobStudy.begin({ start, files }) is called where the page used to start Unity. It answers true and starts Unity itself
 //   later, or false for a tester's link (mode=off, mode=test, walk..., survey=off): the page then starts Unity at once, as before.
@@ -30,7 +32,7 @@
 
   var MOCK = window.LOB_STUDY_MOCK || null; // the prototype page only: posts go to it, never to a receiver
   var FORM_VERSION = 1;                     // the questionnaire's version, written into every survey row
-  var PAGE_VERSION = 2;                     // 2: the consent script before the study ID (Amendment 5.9)
+  var PAGE_VERSION = 3;                     // 2: the consent script before the study ID (Amendment 5.9). 3: a sound that cannot be decoded
   var PRE_VALID_MS = 12 * 60 * 60 * 1000;   // a finished first questionnaire stands this long for the same ID in this browser
   var KEEP_MS = 14 * 24 * 60 * 60 * 1000;   // an ID's local record is dropped after this long
   var SAVE_WAIT_MS = 12000;                 // how long "Saving your answers" stands before the answers are said to be kept here
@@ -1028,6 +1030,26 @@
     go("start", false);
     return true;
   }
+
+  // ---- A sound the browser cannot decode (version 3) ----
+  // Unity plays on without such a sound: its own audio code marks the clip and goes on. But it leaves the promise of
+  // decodeAudioData alone, the browser reports the failed decode as an unhandled rejection, and Unity's loader hands every
+  // unhandled rejection on the page to the template's error panel. Met on W18: a browser that could not decode the new click
+  // showed "The game stopped." at the first button, and Reload met the same sound again. This listener is on the window before
+  // the loader's, so the loader never hears of a failed sound. Every other failure reaches the panel as before.
+  function soundFailure(reason) {
+    var name = reason && reason.name ? String(reason.name) : "";
+    var text = reason ? String(reason.message || reason) : "";
+    return name === "EncodingError" || /decod\w* audio|audio data|decodeAudioData/i.test(text);
+  }
+  window.addEventListener("unhandledrejection", function (event) {
+    if (!soundFailure(event.reason)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    try {
+      window.console.warn("Line of Balance: this browser could not decode a sound. The game goes on without it. (" + String(event.reason) + ")");
+    } catch (error) { /* no console */ }
+  }, true);
 
   window.lobStudy = { begin: begin, version: FORM_VERSION, page: PAGE_VERSION };
   if (MOCK) {
